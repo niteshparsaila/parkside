@@ -2,9 +2,9 @@
 
 Parkside is a short-stay parking demo for busy Indian markets. A driver chooses a market, an arrival time and a bay for a car or bike. The example reservations are free and have no effect on real street parking. Use fictional vehicle numbers such as `DEMO123`.
 
-**Day 2 includes the booking API and database.** The root URL returns a JSON index. The React booking screen follows in the next release.
+The React interface uses Vinext and a Cloudflare Worker with a D1 database. You can browse without signing in. The local preview simulates one signed-in driver. Hosted sign-in uses ChatGPT Sites.
 
-## Run the API on macOS
+## Run Parkside on macOS
 
 Install Node.js 24.12 or newer with npm. Open the repository in VS Code, choose **Terminal → New Terminal** and run these commands from the repository root in zsh.
 
@@ -16,16 +16,37 @@ npm run dev
 
 If Wrangler asks to apply the local migration, confirm it. Running the migration command again skips previously applied migrations. The database persists in the ignored `.wrangler/state/` directory. No Docker, cloud login, API keys or environment files are required for the local preview.
 
-Leave the first terminal open. In a second terminal in the same folder, run the following checks.
+Open [Parkside on localhost](http://127.0.0.1:5196/) and leave the terminal running. Use **Control-C** to stop the server.
+
+## Try a reservation
+
+1. Choose **Car** or **Bike**, a location, a date and an arrival time. Select a one- or two-hour stay.
+2. Choose a free bay on the map. The check mark and booking summary show the selected bay. Use the expand button for a larger map.
+3. Click **Sign in to book**. Local sign-in returns to your selection automatically. The page checks availability again before you book.
+4. Enter a fictional vehicle number such as `DEMO123` and click **Book bay**. The new reservation appears in **My bookings**.
+5. For an upcoming stay, select **Cancel booking** and confirm to release the bay. Select your profile in the header to sign out.
+
+The map refreshes every ten seconds while the page is visible and when you return to it. If another driver takes your selected bay, choose a new one. The server checks availability when it receives a booking.
+
+## Check the running app
+
+In a second terminal in the same folder, run the following checks.
 
 ```zsh
 curl -fsS http://127.0.0.1:5196/api/ready
 npm run test:api
 ```
 
-Readiness returns `{"ready":true}`. The API test signs in with the local demo identity, checks access controls, sends 12 concurrent requests for one bay, verifies the winner after a new sign-in, and cancels its reservations. Cancelled test records stay in local history. Press **Control-C** in the first terminal to stop the server.
+Readiness returns `{"ready":true}`. The API test signs in with the local demo identity, checks access controls, sends 12 concurrent requests for one bay, verifies the winner after a new sign-in, and cancels its reservations. Cancelled test records stay in local history.
 
-To try the API in a browser, paste `http://127.0.0.1:5196/signin-with-chatgpt?return_to=/api/bookings` into the address bar. The local plugin simulates one account on loopback. Visit `http://127.0.0.1:5196/signout-with-chatgpt?return_to=/` to sign out.
+For the optional browser tests, install Chromium once and run the test command while the server is running.
+
+```zsh
+npx playwright install chromium
+npm run test:ui
+```
+
+These tests use local browser sessions at desktop and phone widths. They check the sign-in return page, selection of an overnight slot, saved bookings, cancellation and sign-out. The local preview shares one demo driver across tabs.
 
 ## Check the build and database rules
 
@@ -65,11 +86,16 @@ Each reservation claims two or four half-hour slots in a single D1 transaction. 
 | --- | --- |
 | `parking/shared/parking.ts` | Market catalogue, booking windows, durations and bay layout |
 | `parking/shared/scenarios.ts`, `parking/src/types.ts` | Simulation labels and shared types |
+| `app/page.tsx`, `app/layout.tsx` | Page, metadata and initial sign-in state |
+| `parking/src/main.tsx` | Navigation, account, booking history and cancellation |
+| `parking/src/Find.tsx`, `parking/src/Lot.tsx` | Location, date and duration controls, bay map and reservation form |
+| `parking/src/ui.tsx`, `parking/src/BayArt.tsx` | Dialogs, India time formatting, API requests and vehicle illustrations |
+| `parking/src/*.css`, `app/globals.css`, `public/` | Responsive styles, logo and bundled DM Sans font with its license |
 | `parking/server.ts` | Validation, sample occupancy and transactional database operations |
 | `app/api/[...path]/route.ts` | HTTP endpoints and request checks |
 | `app/chatgpt-auth.ts` | Sites identity and sign-in helpers |
 | `db/schema.ts`, `drizzle/` | Drizzle schema, migration metadata and SQL |
-| `tests/` | Rule tests, D1 ownership checks and local API integration tests |
+| `tests/` | Rule tests, D1 ownership checks, API and browser tests |
 
 To add a market, append an entry with a unique permanent ID, name, road and city to `SITES` in `parking/shared/parking.ts`. Preserve existing IDs for earlier bookings. For database changes, run `npm run db:generate`, review the new migration, and apply it locally with `npm run db:local`. Preserve previously applied migrations.
 

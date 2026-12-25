@@ -1,0 +1,46 @@
+.account {
+  gap: 21px;
+}
+.empty .primary {
+  margin-top: 22px;
+}
+.empty .primary svg {
+  color: white;
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 980px) {
+  .account {
+    gap: 10px;
+  }
+}
+@media (max-width: 590px) {
+  .account {
+    gap: 8px;
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+  .details p {
+    flex-wrap: wrap;
+  }
+}
+button.avatar:hover {
+  box-shadow: 0 0 0 3px #c7e7d0;
+}
+@media (max-width: 380px) {
+  button.avatar {
+    display: grid;
+    width: 29px;
+    height: 29px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 21px;
+  }
+  .brand img {
+    width: 30px;
+  }
+}

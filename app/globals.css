@@ -1,0 +1,63 @@
+@font-face {
+  font-family: 'DM Sans Variable';
+  src: url('/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+a.primary,
+a.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.login {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.guest-info {
+  font-size: 15px;
+  color: #214837;
+}
+.guest-info p,
+.account-info p {
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.account-info {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) and (min-width: 851px) {
+  .bar {
+    gap: 14px;
+  }
+  .account {
+    gap: 10px;
+  }
+  nav {
+    gap: 18px;
+  }
+  .login {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 700px) {
+  .login {
+    min-height: 36px;
+    font-size: 14px;
+    padding: 0 13px;
+  }
+  .account {
+    gap: 10px;
+  }
+  .plate input {
+    font-size: 16px;
+  }
+}
