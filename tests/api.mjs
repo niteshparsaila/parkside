@@ -91,7 +91,8 @@ try {
   assert.ok(history.body.some((row) => row.id === booking.id && row.status === 'reserved'))
   assert.equal((await api('bookings', { ...draft, start: draft.start + 3 * half })).status, 409)
   assert.equal(
-    (await api('bookings', { ...draft, bay: free[1].id, plate: booking.plate.toLowerCase() })).status,
+    (await api('bookings', { ...draft, bay: free[1].id, plate: booking.plate.toLowerCase() }))
+      .status,
     409,
   )
   const next = await api('bookings', { ...draft, start: booking.end, plate: booking.plate })
@@ -112,3 +113,44 @@ try {
 } finally {
   for (const id of ids) assert.equal((await cancel(id)).status, 200)
 }
+
+for (const [question, expected] of [
+  ['How long is parking free?', 'Free parking'],
+  ['How far ahead can I book?', 'Advance bookings'],
+  ['Can I cancel a booking?', 'Cancellation rules'],
+  ['Which bays are for bikes?', 'Car and bike'],
+  ['What if a payment fails?', 'Failed or declined'],
+  ['When is the refund?', 'Refund timing'],
+]) {
+  const a = (await api('assistant', { question }, '')).body
+  assert(a.source?.title.startsWith(expected), question + ' returned ' + a.source?.title)
+  assert((await (await fetch(urlOf('policies/' + a.source.file))).text()).includes(a.source.text))
+}
+console.log('PASS all six answers cite matching policy passages')
+assert.equal((await api('assistant', { question: ' ' }, '')).status, 400)
+assert.equal((await api('assistant', { question: 'x'.repeat(501) }, '')).status, 400)
+assert.equal(
+  (await api('assistant', { question: 'Can I cancel?' }, '', 'https://elsewhere.invalid')).status,
+  403,
+)
+assert.equal(
+  (await api('assistant', { question: 'What is the weather today?' }, '')).body.mode,
+  'unmatched',
+)
+assert.equal((await api('simulator?scenario=unknown', {}, '')).status, 400)
+const sim = await fetch(urlOf('simulator?scenario=duplicate'), {
+  method: 'POST',
+  headers: { origin, 'X-Parkside': 'booking-demo' },
+})
+assert.equal(sim.status, 200)
+const events = (await sim.text())
+  .trim()
+  .split('\n')
+  .map((line) => JSON.parse(line))
+assert.deepEqual(
+  events.map((e) => e.status),
+  ['pending', 'paid', 'paid'],
+)
+assert.match(events.at(-1).message, /Repeated event ignored/)
+assert.equal(events.at(-1).done, true)
+console.log('PASS unmatched and invalid questions, origin checks and duplicate delivery over HTTP')

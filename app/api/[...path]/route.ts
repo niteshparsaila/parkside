@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { getChatGPTUser } from '../../chatgpt-auth'
 import { ParkingError, availability, reserve, cancel, list } from '@/parking/server'
+import { respond } from '@/parking/policies'
+import documents from '@/parking/policy-documents.json'
 import type { Vehicle } from '@/parking/src/types'
 export const dynamic = 'force-dynamic'
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
@@ -30,6 +32,15 @@ async function handle(req: Request) {
       }
       if (!input || Array.isArray(input) || typeof input !== 'object')
         return error('Invalid request.', 400)
+    }
+    if (!post && (path === '/api/policies/booking' || path === '/api/policies/refund'))
+      return new Response(path.endsWith('booking') ? documents.booking : documents.refund, {
+        headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
+      })
+    if (post && path === '/api/assistant') {
+      if (typeof input.question !== 'string' || !input.question.trim() || input.question.length > 500)
+        return error('Enter a policy question of up to 500 characters.', 400)
+      return json(await respond(input.question.trim(), env))
     }
     const db = env.DB
     if (!db) return error('Parking data is temporarily unavailable.', 503)

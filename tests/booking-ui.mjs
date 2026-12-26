@@ -125,3 +125,23 @@ test('booking persists after reload and can be cancelled on mobile', async (t) =
     }
   }
 })
+
+test('the assistant cites a readable policy and payments handle duplicate delivery and refunds', async (t) => {
+  const { page, button } = await preview(t, 390)
+  await button('Policy assistant').click()
+  await button('Can I cancel a booking?').click()
+  const citation = page.getByRole('link', { name: /Refund policy · Cancellation rules/ })
+  const href = await citation.getAttribute('href')
+  assert.equal(href, '/api/policies/refund')
+  const policy = await page.request.get(origin + href)
+  assert.equal(policy.status(), 200)
+  assert.ok((await policy.text()).includes('Cancellation rules and refund eligibility'))
+  await button('Close').click()
+  await button('Payments').click()
+  await page.getByText('Duplicate', { exact: true }).click()
+  await button('Simulate ₹20 payment').click()
+  await page.getByText(/Repeated event ignored/).waitFor()
+  assert.equal(await page.getByText('Payment confirmed.', { exact: true }).count(), 1)
+  await button('Simulate refund').click()
+  await page.getByText('Refunded', { exact: true }).waitFor()
+})

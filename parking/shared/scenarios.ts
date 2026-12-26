@@ -3,7 +3,7 @@ export const scenarios = {
   delayed: ['Delayed', 'Confirmation arrives after 12 seconds'],
   duplicate: ['Duplicate', 'The same success event arrives twice'],
   retry: ['Retry delivery', 'Two temporary errors, then success'],
-  declined: ['Declined', 'Payment fails and the bay is released'],
+  declined: ['Declined', 'The provider declines the test payment'],
   outage: ['Webhook outage', 'All four delivery attempts fail'],
 }
 export const paymentLabel = {

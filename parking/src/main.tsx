@@ -7,6 +7,8 @@ import {
   Check,
   Ticket,
   Bike,
+  Sparkles,
+  Wallet,
   DoorOpen,
   UserRound,
 } from 'lucide-react'
@@ -24,9 +26,18 @@ import type { Booking, Filters } from './types'
 import { api, Modal, vehicle, period, keyOf } from './ui'
 import Find, { type Selection } from './Find'
 
-type Page = 'find' | 'bookings'
+import Assistant from './Assistant'
+import Payments from './Payments'
+
+type Page = 'find' | 'bookings' | 'payments'
 type User = { name: string; email: string }
-type Props = { user: User | null; initialTime: number; signIn: string; signOut: string }
+type Props = {
+  useSockets: boolean
+  user: User | null
+  initialTime: number
+  signIn: string
+  signOut: string
+}
 
 function History({
   now,
@@ -103,9 +114,10 @@ function History({
   )
 }
 
-export default function Parkside({ user, initialTime, signIn, signOut }: Props) {
+export default function Parkside({ useSockets, user, initialTime, signIn, signOut }: Props) {
   const [now, setNow] = useState(initialTime)
   const [page, setPage] = useState<Page>('find')
+  const [assistant, openAssistant] = useState(false)
   const [profile, openProfile] = useState(false)
   const [filters, setFilters] = useState<Filters>({
     site: SITES[0].id,
@@ -145,7 +157,7 @@ export default function Parkside({ user, initialTime, signIn, signOut }: Props) 
       try {
         const saved = JSON.parse(sessionStorage.getItem('parking-choice') || 'null')
         sessionStorage.removeItem('parking-choice')
-        if (saved?.page === 'bookings') setPage('bookings')
+        if (saved?.page === 'bookings' || saved?.page === 'payments') setPage(saved.page)
         if (
           saved &&
           SITES.some((s) => s.id === saved.site) &&
@@ -256,6 +268,7 @@ export default function Parkside({ user, initialTime, signIn, signOut }: Props) 
               [
                 ['find', CircleParking, 'Find parking'],
                 ['bookings', CalendarDays, 'My bookings'],
+                ['payments', Wallet, 'Payments'],
               ] as const
             ).map(([key, Icon, title]) => (
               <button
@@ -269,6 +282,14 @@ export default function Parkside({ user, initialTime, signIn, signOut }: Props) 
             ))}
           </nav>
           <div className="account">
+            <button
+              className="assistant-button"
+              aria-label="Policy assistant"
+              onClick={() => openAssistant(true)}
+            >
+              <Sparkles size={17} />
+              <span>Policy assistant</span>
+            </button>
             {signedIn ? (
               <button
                 className="avatar"
@@ -333,6 +354,7 @@ export default function Parkside({ user, initialTime, signIn, signOut }: Props) 
               </section>
             </>
           ))}
+        {page === 'payments' && <Payments useSockets={useSockets} />}
       </main>
       {profile && signedIn && (
         <Modal title="Your account" onClose={() => openProfile(false)}>
@@ -347,6 +369,7 @@ export default function Parkside({ user, initialTime, signIn, signOut }: Props) 
           </section>
         </Modal>
       )}
+      <Assistant open={assistant} close={() => openAssistant(false)} />
       {message && (
         <div className="toast" role="status">
           <Check size={17} />

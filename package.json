@@ -13,7 +13,8 @@
     "test:api": "node tests/api.mjs",
     "db:local": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 migrations apply DB --local --config wrangler.local.jsonc --persist-to .wrangler/state",
     "db:generate": "drizzle-kit generate",
-    "test:ui": "node --test tests/booking-ui.mjs"
+    "test:ui": "node --test tests/booking-ui.mjs",
+    "test:load": "node --import tsx scripts/load.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",

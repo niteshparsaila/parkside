@@ -17,12 +17,14 @@ a.secondary {
   padding: 0 16px;
 }
 .guest-info {
-  font-size: 15px;
+  font-size: 16px;
   color: #214837;
 }
 .guest-info p,
-.account-info p {
-  font-size: 15px;
+.account-info p,
+.simulation p,
+.simulation small {
+  font-size: 16px;
   font-weight: 450;
   line-height: 1.5;
   color: var(--muted);
@@ -34,6 +36,80 @@ a.secondary {
   margin-top: 18px;
   overflow-wrap: anywhere;
 }
+.sim-label {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #e3f2dc;
+  font-size: 14px;
+  color: #214837;
+  font-weight: 600;
+}
+.simulation {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.simulation .panel {
+  padding: 28px;
+}
+.simulation fieldset {
+  border: 0;
+  margin: 24px 0 18px;
+  padding: 0;
+}
+.simulation legend {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 0 8px;
+}
+.simulation .option,
+.event {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+.simulation .option {
+  cursor: pointer;
+}
+.simulation input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  margin: 0;
+}
+.simulation .option small,
+.event small {
+  font-size: 14px;
+  display: block;
+  margin-top: 2px;
+}
+.simulation .event-log > .row {
+  padding: 22px 0;
+}
+.simulation .event small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.simulation .event svg {
+  color: #217552;
+}
+.simulation .secondary {
+  margin-top: 18px;
+}
+.sim-empty {
+  color: #33845c;
+  max-width: 320px;
+  padding: 60px 8px;
+  margin: auto;
+  text-align: center;
+}
+.sim-empty svg {
+  margin-bottom: 8px;
+}
 @media (max-width: 1080px) and (min-width: 851px) {
   .bar {
     gap: 14px;
@@ -44,20 +120,52 @@ a.secondary {
   nav {
     gap: 18px;
   }
+  .assistant-button span {
+    display: none;
+  }
   .login {
     padding: 0 12px;
   }
 }
 @media (max-width: 700px) {
+  .simulation {
+    grid-template-columns: 1fr;
+  }
+  .simulation .panel {
+    padding: 20px;
+  }
   .login {
     min-height: 36px;
     font-size: 14px;
     padding: 0 13px;
+  }
+  .assistant-button span {
+    display: none;
+  }
+  .assistant-button {
+    width: 36px;
+    height: 36px;
   }
   .account {
     gap: 10px;
   }
   .plate input {
     font-size: 16px;
+  }
+}
+
+.simulation .badge {
+  font-size: 14px;
+}
+.simulation .event-log .error {
+  color: #a33525;
+}
+@media (max-width: 390px) {
+  .simulation .event-log > .row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .simulation .badge {
+    margin-left: 0;
   }
 }
